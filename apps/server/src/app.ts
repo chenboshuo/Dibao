@@ -832,7 +832,8 @@ export function buildServer(options: BuildServerOptions = {}) {
     fetcher: options.feedFetcher,
     fullContentExtractor,
     onFetchWarning,
-    now: options.now
+    now: options.now,
+    allowPrivateNetwork: settingsService.getSettings().fetch.allowPrivateNetwork
   });
   const feedFullContentService = new FeedFullContentService({
     feeds,
@@ -842,7 +843,8 @@ export function buildServer(options: BuildServerOptions = {}) {
   const feedDiscoveryService = new FeedDiscoveryService({
     feeds,
     fetcher: options.feedFetcher,
-    onFetchWarning
+    onFetchWarning,
+    allowPrivateNetwork: settingsService.getSettings().fetch.allowPrivateNetwork
   });
   const feedHealthService = new FeedHealthService({
     feeds,

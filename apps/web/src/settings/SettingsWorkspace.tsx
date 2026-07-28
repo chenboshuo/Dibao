@@ -1317,6 +1317,28 @@ export function SettingsWorkspace(props: {
           />
         ))}
 
+        <section className={classNames(styles.settingsSection, "settings-card")} hidden={activeTab !== "basic"} aria-labelledby="settings-network-title">
+          <div>
+            <h3 id="settings-network-title">{t.settings.sections.fetch.title}</h3>
+            <p>{t.settings.sections.fetch.body}</p>
+          </div>
+          <label className={styles.settingsInlineStatus} htmlFor="settings-allow-private-network">
+            <span>{t.settings.sections.fetch.allowPrivateNetwork}</span>
+            <input
+              checked={draft.allowPrivateNetwork}
+              id="settings-allow-private-network"
+              onChange={(event) =>
+                applyDraft({
+                  ...draft,
+                  allowPrivateNetwork: event.target.checked
+                })
+              }
+              type="checkbox"
+            />
+          </label>
+          <p className={styles.managementHint}>{t.settings.sections.fetch.allowPrivateNetworkHint}</p>
+        </section>
+
         <section className={classNames(styles.settingsSection, "settings-card", "about-settings-card")} hidden={activeTab !== "basic"} aria-labelledby="settings-about-title">
           <div>
             <h3 id="settings-about-title">{t.settings.sections.about.title}</h3>

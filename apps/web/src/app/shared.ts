@@ -191,6 +191,7 @@ export type SettingsDraft = {
   markScrolledArticlesIgnored: boolean;
   removeReadLaterOnReadComplete: boolean;
   telemetryEnabled: boolean;
+  allowPrivateNetwork: boolean;
   fontSize: string;
   lineHeight: string;
   paragraphGap: string;
@@ -273,6 +274,7 @@ export function draftForSettings(settings: AppSettings): SettingsDraft {
     markScrolledArticlesIgnored: settings.behavior.markScrolledArticlesIgnored,
     removeReadLaterOnReadComplete: settings.behavior.removeReadLaterOnReadComplete,
     telemetryEnabled: settings.telemetry.enabled,
+    allowPrivateNetwork: settings.fetch.allowPrivateNetwork,
     fontSize: String(settings.reader.fontSize),
     lineHeight: String(settings.reader.lineHeight),
     paragraphGap: String(settings.reader.paragraphGap),
@@ -606,6 +608,10 @@ export function parseSettingsDraft(
       maxNegativeInterestClusters,
       maxPositiveInterestFamilies,
       maxNegativeInterestFamilies
+    },
+    fetch: {
+      ...current.fetch,
+      allowPrivateNetwork: draft.allowPrivateNetwork
     }
   };
 
@@ -641,6 +647,9 @@ export function parseSettingsDraft(
         maxNegativeInterestClusters,
         maxPositiveInterestFamilies,
         maxNegativeInterestFamilies
+      },
+      fetch: {
+        allowPrivateNetwork: draft.allowPrivateNetwork
       }
     }
   };

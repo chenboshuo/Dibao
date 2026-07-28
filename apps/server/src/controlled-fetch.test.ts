@@ -147,6 +147,67 @@ describe("controlledFetchText", () => {
     ).resolves.toMatchObject({ body: "allowed" });
   });
 
+  describe("private-network end-to-end with real HTTP server", () => {
+    const RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Test Feed</title>
+    <link>http://example.com</link>
+    <description>A test RSS feed served from localhost</description>
+    <item>
+      <title>Test Article</title>
+      <link>http://example.com/article-1</link>
+      <description>Test description</description>
+    </item>
+  </channel>
+</rss>`;
+
+    async function startRssServer(): Promise<{
+      server: ReturnType<typeof import("node:http").createServer>;
+      port: number;
+      url: string;
+    }> {
+      const { createServer } = await import("node:http");
+      const server = createServer((_req, res) => {
+        res.writeHead(200, { "content-type": "application/rss+xml" });
+        res.end(RSS_XML);
+      });
+      await new Promise<void>((resolve, reject) => {
+        server.listen(0, "127.0.0.1", () => resolve());
+        server.once("error", reject);
+      });
+      const port = (server.address() as import("node:net").AddressInfo).port;
+      return { server, port, url: `http://127.0.0.1:${port}/rss.xml` };
+    }
+
+    it("blocks a real localhost server by default", async () => {
+      const { server, url } = await startRssServer();
+      try {
+        await expect(
+          controlledFetchText(url, { maxBytes: 1024 * 1024 })
+        ).rejects.toMatchObject({
+          code: "FETCH_PRIVATE_TARGET"
+        } satisfies Partial<ControlledFetchError>);
+      } finally {
+        server.close();
+      }
+    });
+
+    it("allows a real localhost server when allowPrivateNetwork=true", async () => {
+      const { server, url } = await startRssServer();
+      try {
+        const result = await controlledFetchText(url, {
+          allowPrivateNetwork: true,
+          maxBytes: 1024 * 1024
+        });
+        expect(result.body).toContain("<rss");
+        expect(result.body).toContain("Test Feed");
+      } finally {
+        server.close();
+      }
+    });
+  });
+
   it("passes timeout abort signals to the fetcher", async () => {
     const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
       expect(init?.signal).toBeInstanceOf(AbortSignal);

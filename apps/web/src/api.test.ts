@@ -1560,4 +1560,28 @@ describe("web API client", () => {
       )
     ).toBe(dictionaries["zh-CN"].errors.api.databaseBusy);
   });
+
+  it("includes details.cause in the user-facing message when present", () => {
+    const error = new ApiRequestError(
+      502,
+      "PROVIDER_ERROR",
+      "Fetch failed for feed: http://127.0.0.1:9999/rss.xml",
+      {
+        cause:
+          "Attempted to fetch a private network resource without explicit permission. " +
+          'Enable "Allow private-network feeds" in Settings, or set DIBAO_FETCH_ALLOW_PRIVATE=true.'
+      },
+      true
+    );
+    const messages = {
+      requestFailed: "Request failed, please try again later.",
+      requestTimeout: "Request timed out.",
+      databaseBusy: "System is busy, please try again later.",
+      httpError: (status: number) => `Request failed (HTTP ${status}).`
+    };
+    const result = userMessageForError(error, messages);
+    expect(result).toContain("private network");
+    expect(result).toContain("DIBAO_FETCH_ALLOW_PRIVATE");
+    expect(result).not.toContain("(HTTP 502)");
+  });
 });

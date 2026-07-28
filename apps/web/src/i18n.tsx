@@ -424,6 +424,12 @@ export const zhCN = {
         enabledLabel: "反馈数据以帮助开发者更好地优化邸报",
         enabledBody: "默认开启。关闭后，前端和服务端会停止发送新的 Sentry 遥测事件。"
       },
+      fetch: {
+        title: "网络",
+        body: "控制是否允许订阅 localhost 或内网订阅源。仅影响订阅源抓取行为。",
+        allowPrivateNetwork: "允许订阅私有网络订阅源",
+        allowPrivateNetworkHint: "如需订阅 localhost 或内网订阅源，请开启。"
+      },
       reader: {
         title: "阅读",
         body: "调整文章详情的阅读密度。修改会立即应用到当前阅读区域。",
@@ -1748,6 +1754,12 @@ export const enUS = {
         enabledLabel: "Share feedback data to help improve Dibao",
         enabledBody: "On by default. Turning this off stops new Sentry telemetry events from the browser and server."
       },
+      fetch: {
+        title: "Network",
+        body: "Control whether feeds on localhost or a private network can be fetched.",
+        allowPrivateNetwork: "Allow private-network feeds",
+        allowPrivateNetworkHint: "Enable this if you host feeds on localhost or a local network."
+      },
       reader: {
         title: "Reading",
         body: "Adjust article detail reading density. Changes apply immediately to the reader.",
@@ -3061,6 +3073,12 @@ export const jaJP = {
         body: "邸報の改善に役立てるため、エラー、パフォーマンス、利用体験に関するフィードバックデータを送信するかを管理します。",
         enabledLabel: "邸報の改善に役立つフィードバックデータを共有する",
         enabledBody: "既定でオンです。オフにすると、ブラウザーとサーバーから新しい Sentry テレメトリーイベントを送信しません。"
+      },
+      fetch: {
+        title: "ネットワーク",
+        body: "localhost やプライベートネットワーク上のフィードを取得するかを制御します。",
+        allowPrivateNetwork: "プライベートネットワークフィードを許可",
+        allowPrivateNetworkHint: "localhost またはローカルネットワークでフィードをホストしている場合は有効にしてください。"
       },
       reader: {
         title: "読書",

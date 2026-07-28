@@ -47,6 +47,7 @@ export type FeedDiscoveryServiceOptions = {
   feeds: Pick<FeedRepository, "findByFeedUrl">;
   fetcher?: FeedFetcher;
   onFetchWarning?: (warning: FetchPrivacyWarning) => void;
+  allowPrivateNetwork?: boolean;
 };
 
 export type FeedDiscoveryErrorCode = "VALIDATION_ERROR" | "PROVIDER_ERROR";
@@ -211,7 +212,8 @@ export class FeedDiscoveryService {
             "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8"
         },
         maxBytes: feedFetchMaxBytes(),
-        onWarning: this.options.onFetchWarning
+        onWarning: this.options.onFetchWarning,
+        allowPrivateNetwork: this.options.allowPrivateNetwork
       });
     } catch (error) {
       throw new FeedDiscoveryError("PROVIDER_ERROR", 502, failureMessage, {

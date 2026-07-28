@@ -16,6 +16,7 @@ export const TELEMETRY_SETTINGS_KEY = "telemetry.settings";
 export const INSTALLATION_COMPLETED_AT_SETTING_KEY = "app.installationCompletedAt";
 export const RECOMMENDATION_SETTINGS_KEY = "recommendation.settings";
 export const RECOMMENDATION_MAINTENANCE_SETTINGS_KEY = "recommendation.maintenanceSettings";
+export const FETCH_SETTINGS_KEY = "fetch.settings";
 
 export const supportedSettingsLocales = ["zh-CN", "en-US", "ja-JP"] as const;
 export type SettingsLocale = (typeof supportedSettingsLocales)[number];
@@ -63,6 +64,9 @@ export type AppSettings = {
     evaluationEnabled: boolean;
   };
   recommendationMaintenance: RecommendationMaintenanceSettings;
+  fetch: {
+    allowPrivateNetwork: boolean;
+  };
 };
 
 export type RecommendationMaintenanceSettings = {
@@ -134,6 +138,9 @@ export const DEFAULT_RECOMMENDATION_MAINTENANCE_SETTINGS: RecommendationMaintena
   evaluationAutoRunIntervalDays: 7,
   embeddingHealthAutoBackfillEnabled: true
 };
+const DEFAULT_FETCH_SETTINGS = {
+  allowPrivateNetwork: false
+} as const;
 
 const READER_RANGES = {
   fontSize: { min: 16, max: 24 },
@@ -176,6 +183,9 @@ type SettingsPatch = {
     evaluationEnabled?: boolean;
   };
   recommendationMaintenance?: Partial<RecommendationMaintenanceSettings>;
+  fetch?: {
+    allowPrivateNetwork?: boolean;
+  };
 };
 
 export class SettingsServiceError extends Error {
@@ -221,7 +231,8 @@ export class SettingsService {
       ranking: {
         ...this.readRecommendationSettings()
       },
-      recommendationMaintenance: this.readRecommendationMaintenanceSettings()
+      recommendationMaintenance: this.readRecommendationMaintenanceSettings(),
+      fetch: this.readFetchSettings()
     };
   }
 
@@ -324,6 +335,17 @@ export class SettingsService {
         {
           ...this.readRecommendationMaintenanceSettings(),
           ...patch.recommendationMaintenance
+        },
+        now
+      );
+    }
+
+    if (patch.fetch !== undefined && Object.keys(patch.fetch).length > 0) {
+      this.options.settings.setJson(
+        FETCH_SETTINGS_KEY,
+        {
+          ...this.readFetchSettings(),
+          ...patch.fetch
         },
         now
       );
@@ -580,6 +602,18 @@ export class SettingsService {
       )
     };
   }
+
+  private readFetchSettings(): AppSettings["fetch"] {
+    const stored = this.options.settings.getJson<unknown>(FETCH_SETTINGS_KEY);
+    const input = isPlainObject(stored) ? stored : {};
+
+    return {
+      allowPrivateNetwork:
+        typeof input.allowPrivateNetwork === "boolean"
+          ? input.allowPrivateNetwork
+          : DEFAULT_FETCH_SETTINGS.allowPrivateNetwork
+    };
+  }
 }
 
 function parseSettingsPatch(body: unknown): SettingsPatch {
@@ -593,7 +627,8 @@ function parseSettingsPatch(body: unknown): SettingsPatch {
     "behavior",
     "telemetry",
     "ranking",
-    "recommendationMaintenance"
+    "recommendationMaintenance",
+    "fetch"
   ]);
 
   if (Object.hasOwn(input, "ui")) {
@@ -624,6 +659,10 @@ function parseSettingsPatch(body: unknown): SettingsPatch {
     patch.recommendationMaintenance = parseRecommendationMaintenancePatch(
       input.recommendationMaintenance
     );
+  }
+
+  if (Object.hasOwn(input, "fetch")) {
+    patch.fetch = parseFetchPatch(input.fetch);
   }
 
   return patch;
@@ -795,6 +834,24 @@ function parseTelemetryPatch(value: unknown): SettingsPatch["telemetry"] {
       });
     }
     patch.enabled = input.enabled;
+  }
+
+  return patch;
+}
+
+function parseFetchPatch(value: unknown): NonNullable<SettingsPatch["fetch"]> {
+  const input = readSectionObject(value, "fetch");
+  rejectUnknownKeys(input, ["allowPrivateNetwork"], "fetch");
+
+  const patch: NonNullable<SettingsPatch["fetch"]> = {};
+
+  if (Object.hasOwn(input, "allowPrivateNetwork")) {
+    if (typeof input.allowPrivateNetwork !== "boolean") {
+      throw validationError("fetch.allowPrivateNetwork must be a boolean", {
+        field: "fetch.allowPrivateNetwork"
+      });
+    }
+    patch.allowPrivateNetwork = input.allowPrivateNetwork;
   }
 
   return patch;

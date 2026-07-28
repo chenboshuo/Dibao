@@ -408,6 +408,9 @@ export type AppSettings = {
     evaluationEnabled: boolean;
   };
   recommendationMaintenance: RecommendationMaintenanceSettings;
+  fetch: {
+    allowPrivateNetwork: boolean;
+  };
 };
 
 export type LatestReleaseStatus = {
@@ -470,6 +473,9 @@ export type UpdateSettingsInput = {
     evaluationEnabled?: boolean;
   };
   recommendationMaintenance?: Partial<RecommendationMaintenanceSettings>;
+  fetch?: {
+    allowPrivateNetwork?: boolean;
+  };
 };
 
 export type UpdateSettingsResponse = {
@@ -1160,6 +1166,9 @@ export const defaultAppSettings: AppSettings = {
     evaluationAutoRunEnabled: false,
     evaluationAutoRunIntervalDays: 7,
     embeddingHealthAutoBackfillEnabled: true
+  },
+  fetch: {
+    allowPrivateNetwork: false
   }
 };
 
@@ -2234,7 +2243,12 @@ export function userMessageForError(error: unknown, messages: ApiErrorMessages):
     if (error.code === "DATABASE_BUSY") {
       return messages.databaseBusy;
     }
-    return error.hasUserMessage && error.message ? error.message : messages.httpError(error.status);
+    const base = error.hasUserMessage && error.message ? error.message : messages.httpError(error.status);
+    const detailsCause = error.details && typeof error.details === "object" && "cause" in error.details ? (error.details as { cause: unknown }).cause : undefined;
+    if (typeof detailsCause === "string" && detailsCause.length > 0) {
+      return `${base}\n${detailsCause}`;
+    }
+    return base;
   }
 
   if (isAbortError(error)) {

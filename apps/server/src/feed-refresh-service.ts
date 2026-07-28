@@ -70,6 +70,7 @@ export type FeedRefreshServiceOptions = {
   fullContentExtractor?: Pick<FullContentExtractionService, "extract">;
   onFetchWarning?: (warning: FetchPrivacyWarning) => void;
   now?: () => number;
+  allowPrivateNetwork?: boolean;
 };
 
 export class FeedRefreshService {
@@ -124,7 +125,8 @@ export class FeedRefreshService {
           accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8"
         },
         maxBytes: feedFetchMaxBytes(),
-        onWarning: this.options.onFetchWarning
+        onWarning: this.options.onFetchWarning,
+        allowPrivateNetwork: this.options.allowPrivateNetwork
       });
     } catch (error) {
       throw new FeedIngestionError("PROVIDER_ERROR", 502, "Feed fetch failed", {

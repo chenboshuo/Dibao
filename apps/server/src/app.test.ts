@@ -4965,6 +4965,9 @@ describe("server API vertical slice", () => {
             evaluationAutoRunEnabled: false,
             evaluationAutoRunIntervalDays: 7,
             embeddingHealthAutoBackfillEnabled: true
+          },
+          fetch: {
+            allowPrivateNetwork: false
           }
         }
       });
